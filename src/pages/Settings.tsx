@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Check, Copy, DatabaseBackup, Download, Eye, EyeOff, FileDown, FileUp, Globe, Info, KeyRound, Lock, Monitor, Moon, RefreshCw,
+  Check, Copy, DatabaseBackup, Download, Eye, EyeOff, FileDown, FileUp, Globe, Info, KeyRound, Lock, RefreshCw,
   ShieldCheck, Sun, Trash2, Upload, Wallet,
 } from 'lucide-react';
 import { useVault, useVaultData } from '../state/VaultContext';
@@ -17,6 +17,26 @@ type PassSheet = null | 'enable' | 'change' | 'disable';
 type DataSheet = null | 'backup' | 'restore' | 'erase';
 
 const APP_VERSION = '0.1.0';
+
+const THEME_ORDER: ThemePref[] = ['light', 'dark', 'system', 'sand', 'tide', 'bloom'];
+
+const THEME_PREVIEWS: Record<ThemePref, { bg: string; surface: string; line: string; ink: string; accent: string }> = {
+  light: { bg: '#f3f5f1', surface: '#ffffff', line: '#e4e8e0', ink: '#16201b', accent: '#157a5a' },
+  dark: { bg: '#0c1210', surface: '#141c18', line: '#23312a', ink: '#e9f0eb', accent: '#3cba8a' },
+  system: { bg: 'linear-gradient(135deg, #f3f5f1 0 50%, #0c1210 50% 100%)', surface: 'rgba(255,255,255,.9)', line: '#cdd5cb', ink: '#39463f', accent: '#157a5a' },
+  sand: { bg: '#f5efe4', surface: '#fffaf1', line: '#e8dcc9', ink: '#241d16', accent: '#a34b2b' },
+  tide: { bg: '#08131a', surface: '#0f1d25', line: '#1e333e', ink: '#e8f2f5', accent: '#5cc8d7' },
+  bloom: { bg: '#f7f0f1', surface: '#fffafb', line: '#eadde1', ink: '#251a20', accent: '#9d3f5e' },
+};
+
+const THEME_LABEL_KEYS: Record<ThemePref, string> = {
+  light: 'settings.light',
+  dark: 'settings.dark',
+  system: 'settings.system',
+  sand: 'settings.sand',
+  tide: 'settings.tide',
+  bloom: 'settings.bloom',
+};
 
 export function Settings() {
   const { vault, update, lang } = useVaultData();
@@ -298,21 +318,41 @@ export function Settings() {
           <div className="section-head">
             <h2 className="section-title"><Sun size={18} /> {t('settings.appearance')}</h2>
           </div>
-          <div className="setting-row">
+          <div className="theme-setting">
             <div className="setting-info">
               <div className="setting-name">{t('settings.theme')}</div>
+              <div className="setting-desc">{t('settings.themeHint')}</div>
             </div>
-            <div className="setting-control">
-              <Segmented<ThemePref>
-                value={theme}
-                onChange={setTheme}
-                options={[
-                  { value: 'light', label: t('settings.light'), icon: <Sun size={14} /> },
-                  { value: 'dark', label: t('settings.dark'), icon: <Moon size={14} /> },
-                  { value: 'system', label: t('settings.system'), icon: <Monitor size={14} /> },
-                ]}
-              />
-            </div>
+            <fieldset className="theme-fieldset" style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+              <legend className="sr-only">{t('settings.theme')}</legend>
+              <div className="theme-grid">
+                {THEME_ORDER.map((value) => {
+                  const p = THEME_PREVIEWS[value];
+                  const active = theme === value;
+                  return (
+                    <label key={value} className={`theme-tile ${active ? 'active' : ''}`}>
+                      <input
+                        className="theme-radio"
+                        type="radio"
+                        name="nest-theme"
+                        value={value}
+                        checked={active}
+                        onChange={() => setTheme(value)}
+                      />
+                      <span className="theme-preview" style={{ background: p.bg }} aria-hidden>
+                        <span className="theme-card" style={{ background: p.surface, borderColor: p.line }}>
+                          <span className="theme-dot" style={{ background: p.accent }} />
+                          <span className="theme-bar" style={{ background: p.ink }} />
+                          <span className="theme-bar short" style={{ background: p.ink }} />
+                        </span>
+                      </span>
+                      <span className="theme-label">{t(THEME_LABEL_KEYS[value])}</span>
+                      {active && <span className="theme-check" aria-hidden><Check size={12} /></span>}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
           </div>
           <div className="setting-row">
             <div className="setting-info">

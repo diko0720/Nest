@@ -3,7 +3,7 @@ export type Lang = 'en' | 'ru';
 export type AccountType = 'cash' | 'checking' | 'savings' | 'credit' | 'loan' | 'investment';
 export type CategoryKind = 'expense' | 'income' | 'savings';
 export type TxnType = 'expense' | 'income' | 'transfer';
-export type ThemePref = 'light' | 'dark' | 'system';
+export type ThemePref = 'light' | 'dark' | 'system' | 'sand' | 'tide' | 'bloom';
 
 export interface Account {
   id: string;

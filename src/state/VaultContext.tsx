@@ -54,6 +54,14 @@ const VaultContext = createContext<VaultContextValue | null>(null);
 
 const LS_LANG = 'nest.lang';
 const LS_THEME = 'nest.theme';
+const THEME_VALUES: ThemePref[] = ['light', 'dark', 'system', 'sand', 'tide', 'bloom'];
+const THEME_COLORS: Record<Exclude<ThemePref, 'system'>, string> = {
+  light: '#157a5a',
+  dark: '#0c1210',
+  sand: '#a34b2b',
+  tide: '#08131a',
+  bloom: '#9d3f5e',
+};
 
 function initialLang(): Lang {
   const saved = localStorage.getItem(LS_LANG);
@@ -61,8 +69,8 @@ function initialLang(): Lang {
   return navigator.language?.toLowerCase().startsWith('ru') ? 'ru' : 'en';
 }
 function initialTheme(): ThemePref {
-  const saved = localStorage.getItem(LS_THEME);
-  if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+  const saved = localStorage.getItem(LS_THEME) as ThemePref | null;
+  if (saved && THEME_VALUES.includes(saved)) return saved;
   return 'system';
 }
 
@@ -117,7 +125,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     const apply = () => {
       const resolved = theme === 'system' ? (mq.matches ? 'dark' : 'light') : theme;
       document.documentElement.dataset.theme = resolved;
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'dark' ? '#0f1512' : '#157a5a');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[resolved]);
     };
     apply();
     if (theme === 'system') {

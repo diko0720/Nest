@@ -98,7 +98,7 @@ I built Nest because the budgeting apps I tried from the Play Market kept lettin
 - Every import is recorded as a batch; undo removes the batch's transactions, from the confirmation toast or the import history.
 
 ### Settings
-- Theme: light, dark, or system; language: English or Russian.
+- Theme: light, dark, system, or one of three extra palettes — Sand (warm parchment), Tide (deep coastal night), and Bloom (rose-tinted paper); language: English or Russian.
 - Base currency shown read-only, and first day of week (Monday or Sunday).
 - Security: enable, change, or disable a passcode; reveal and copy the recovery key; auto-lock timeout (5, 15, 30, 60 minutes, or never); backup reminder interval (never, 7, 14, or 30 days).
 - Exchange rates for currencies used by non-base accounts: edit manually or fetch the latest rates from the Frankfurter API.
@@ -148,3 +148,19 @@ npm run typecheck  # run TypeScript checks only
 ```
 
 The production output in `dist/` is a static site and can be hosted on any static host. Installing the PWA and using the service worker require a secure context (`localhost` or HTTPS).
+
+## Deploy to Netlify
+
+The repository includes `netlify.toml`, so Netlify builds with `npm run build`, publishes `dist/`, sets Node 22, and adds caching and security headers automatically.
+
+1. Push the latest `main` branch to GitHub.
+2. Go to <https://app.netlify.com> and sign in with GitHub.
+3. Click **Add new site → Import an existing project**, choose **GitHub**, and select `diko0720/Nest`.
+4. Keep the branch as `main`. Netlify reads `netlify.toml`; confirm build command `npm run build` and publish directory `dist`, then click **Deploy site**.
+5. When the deploy finishes, open **Site configuration → Change site name** and pick a permanent name (for example `nest-budget`). Your app is now at `https://<name>.netlify.app` with HTTPS enabled automatically.
+6. Open that HTTPS URL on Android Chrome and choose **⋮ → Install app** (or on Windows Chrome/Edge, click the install icon in the address bar).
+7. After installing, turn on airplane mode once and launch Nest from the home screen/app list to verify the offline service worker works.
+
+Every later `git push` to `main` redeploys automatically.
+
+**Cloudflare Pages alternative:** in the Cloudflare dashboard go to **Workers & Pages → Create → Pages → Connect to Git**, select the repository, set the build command to `npm run build`, the output directory to `dist`, and add `NODE_VERSION=22` as a build variable. Cloudflare also serves the site over HTTPS; `netlify.toml` is ignored there.
