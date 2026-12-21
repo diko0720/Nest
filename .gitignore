@@ -5,3 +5,8 @@ dist-ssr
 .vite
 .DS_Store
 *.log
+
+# secrets
+.env
+.env.*
+!.env.example
