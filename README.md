@@ -6,6 +6,20 @@
 
 I built Nest because the budgeting apps I tried from the Play Market kept letting me down: they lost or hid my data behind accounts, had weak designs, and offered far too few categories for how I actually spend money. I wanted a budget app where my data stays on my device, the category system is deep enough to be genuinely useful, and the interface feels good on both a phone and a desktop.
 
+## Screenshots
+
+**Dashboard**
+
+![Nest dashboard with monthly overview, budget progress, accounts, and recent transactions](screenshots/homepage.png)
+
+| Transactions | Reports |
+| --- | --- |
+| ![Nest transactions screen with search and filters](screenshots/transactions.png) | ![Nest reports screen with summary stats, spending by group, and top categories](screenshots/report.png) |
+
+**Onboarding — adding your first account**
+
+<img src="screenshots/account.png" alt="Nest onboarding step for adding the first account and choosing a category set" width="380">
+
 ## Features
 
 ### Setup and onboarding
