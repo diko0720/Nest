@@ -1,90 +1,136 @@
-# Nest — Private Personal Budget
+# Nest
 
-Nest is a private, offline-first personal budgeting PWA for **Android** and **Windows 11** browsers.
-All data is stored locally in your browser (IndexedDB), encrypted on disk, and never sent to a server.
-Optional online lookups are limited to fetching public exchange rates when you explicitly ask for them.
+**A private, offline-first personal budgeting PWA that keeps your financial data encrypted in your browser.**
+
+## Why I built it
+
+I built Nest because the budgeting apps I tried from the Play Market kept letting me down: they lost or hid my data behind accounts, had weak designs, and offered far too few categories for how I actually spend money. I wanted a budget app where my data stays on my device, the category system is deep enough to be genuinely useful, and the interface feels good on both a phone and a desktop.
 
 ## Features
 
-- **Monthly budgets** per category, with optional per-category rollover, auto-fill from a 3‑month average, copy from previous month, and "unbudgeted" tracking.
-- **Transactions**: quick add, edit/delete, split transactions, tags, notes, payees, and auto-categorization rules.
-- **Accounts**: multiple accounts (cash, checking, savings, credit, loan, investment, etc.), archived accounts, account history chart and monthly in/out breakdown.
-- **Multi-currency**: one fixed base currency chosen at onboarding; foreign-currency accounts keep their own currency, with snapshot rates to base on every transaction. Manual rates or one-click fetch of latest rates.
-- **Savings goals**: targets, deadlines, contributions, currency-aware quick chips, and required monthly contribution.
-- **Debts & payoff planner**: liability accounts (negative balances), credit utilization, avalanche/snowball payoff simulation with extra payment and interest estimates.
-- **Reports**: period presets, income/expense/net/savings-rate stats with previous-period comparison, group donut (expense/income), category bars, income vs expense trend, net worth chart, top payees, daily spending heatmap, CSV export.
-- **Categories & rules**: manage groups and categories (expense/income/savings), custom names, icons, colors, archive/restore, rollover/budgetable toggles, and payee/note-based rules.
-- **CSV import**: 3-step wizard with encoding detection (UTF-8 / Windows-1251 / UTF-16LE), delimiter detection, date-format options, single signed amount or debit/credit columns, duplicate detection, rule application, undo, and import history.
-- **Security**: optional passcode lock with AES‑256‑GCM vault encryption and PBKDF2‑SHA256 key derivation, auto-lock timer, recovery key, and passcode re-entry.
-- **Encrypted backup & restore**: export a passphrase-protected `.nest` backup, restore on any device with the backup passphrase and optional new passcode.
-- **Languages**: English and Russian, switchable at any time (including seeded category names).
-- **PWA**: installable, offline-capable, light/dark/system theme, responsive mobile bottom nav + FAB and desktop sidebar.
+### Setup and onboarding
+- Four-step setup: language, base currency, category set, and first account.
+- Base currency is chosen once and can't be changed afterward; other currencies are converted into it using stored rates.
+- Two category templates: **Detailed** (26 groups, 203 categories) and **Essential** (20 groups, 51 categories).
+- Optional passcode protection during setup.
 
-## Getting started
+### Dashboard
+- Month-by-month overview with month navigation.
+- Monthly hero showing net cashflow, plus income, expenses, savings, budgeted/remaining, and safe-to-spend figures with comparison to the previous month.
+- Alerts for over-budget and near-limit categories, unbudgeted spending, uncategorized transactions, and overdue backups.
+- Top budgets with progress bars, a 6-month income-vs-expenses bar chart, an accounts list, and recent transactions.
 
-Requirements: Node.js 20+ and npm.
+### Transactions
+- Add, edit, and delete transactions: **expense**, **income**, and **transfer**.
+- Split expenses and incomes across multiple categories, with validation that splits add up to the total.
+- Payee, note, and comma-separated tags per transaction.
+- Transfers between accounts, with optional savings-purpose categories.
+- Multi-currency support: each account keeps its own currency; transactions store a snapshot exchange rate to the base currency, and cross-currency transfers record the received amount.
+- Category suggestion from your rules while typing the payee/note.
+- "Save & new" for quick repeated entry.
+- Searchable transaction list with filters for type, account, category, and month; day grouping and summary totals.
 
-```bash
-npm install
-npm run dev        # http://localhost:5173 (also exposed on your LAN)
-npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build
-npm run typecheck  # tsc --noEmit
-```
+### Budgets
+- Monthly budgets per category, entered in the base currency.
+- Per-category rollover: unused budget carries into the next month and is shown as available funds.
+- Inline target editing, progress bars, and remaining/over-budget indicators.
+- Auto-fill targets from the 3-month spending average.
+- Copy the previous month's budgets, clear a month, and toggle inactive categories.
+- Unbudgeted spending section for categories with spending but no target, and daily pace for the current month.
 
-### Install as an app
+### Accounts
+- Account types: checking, cash, savings, investment, credit, and loan.
+- Net worth summary with assets vs. liabilities; each card shows the balance in its own currency and the base-currency equivalent.
+- Add, edit, archive, and delete accounts (deletion is blocked when the account still has transactions).
+- Account detail page with current balance, this month's money in/out, balance history chart, and the account's transaction list.
+- Credit accounts show credit limit, available credit, and utilization; credit/loan accounts can store APR, minimum payment, and due day.
 
-- **Windows 11 (Chrome/Edge)**: open the app (dev/preview or any HTTPS/`localhost` host), then use the install icon in the address bar or menu → *Install Nest*.
-- **Android (Chrome)**: open the app over HTTPS (or `localhost` via port forwarding) → menu → *Add to Home screen / Install app*.
+### Savings goals
+- Create, edit, and delete savings goals with target amount, amount already saved, currency, optional target date, and a colour.
+- Log contributions quickly with amount chips; progress bars and completed state.
+- Calculates the monthly amount still needed to hit the target date, and flags overdue goals.
+- Foreign-currency goals are converted to base currency for the total-saved summary.
 
-> Service workers require a secure context: `localhost` works for local development; for a phone on your LAN use HTTPS or host the `dist/` folder on any static HTTPS host (e.g. GitHub Pages, Netlify, Cloudflare Pages). Because the app is a pure static SPA with `HashRouter`, no server rewrites are needed.
+### Debts and payoff planner
+- Lists liability accounts (credit and loan) with balance, APR, minimum payment, due day, and utilization where a credit limit exists.
+- Payoff simulation using **avalanche** or **snowball** strategies with an optional extra monthly payment.
+- Shows months to debt-free, debt-free date, total interest, total paid, payoff order, and a projected balance chart.
 
-## Data & security model
+### Reports
+- Period presets: this month, last month, last 3/6/12 months, this year, and all time.
+- Summary cards for income, expenses, net, and savings rate, with percentage change vs. the previous period of equal length.
+- Extra stats: transaction count, average spend per day, average spend per month, and highest spending day.
+- Spending-by-group donut that can switch between expenses and income.
+- Top-category bars, income-vs-expenses trend chart, 12-month net worth chart, and top payees table.
+- Daily spending calendar heatmap with month navigation that follows your first-day-of-week setting.
+- Export transactions in the selected period as CSV.
 
-- The vault is a single JSON document stored in IndexedDB as one encrypted blob. Every mutation re-encrypts and persists it.
-- Encryption: AES‑256‑GCM with a random data encryption key (DEK).
-  - Without a passcode, the DEK is stored locally as `deviceKey` (data is still encrypted at rest, but anyone with access to the browser profile can open the app).
-  - With a passcode, the DEK is wrapped by a PBKDF2‑SHA256 (310,000 iterations) key derived from the passcode. The passcode itself is never stored.
-  - The **recovery key** is the raw DEK (base64url). Anyone with it can decrypt the vault — keep it offline and private.
-- Backups are encrypted with a separate passphrase. Restoring re-encrypts the vault under a fresh DEK and optional new passcode.
-- Forgetting the passcode without the recovery key or a backup means the data cannot be recovered.
-- Clearing browser site data removes the local vault — keep regular backups (`Settings → Data`).
+### Categories, groups, and rules
+- Manage groups and categories by type: expense, income, and savings.
+- Rename seeded groups/categories while keeping localized default names; add new ones.
+- Group colours, group icons, and category icon overrides from a built-in icon set.
+- Archive and restore groups or categories, with a guard that keeps at least one active category of each type.
+- Rollover and "shown in budgets" toggles for expense categories.
+- Auto-categorization rules based on payee or note, using contains, equals, or starts-with matching, mapped to a category.
 
-## CSV import notes
+### CSV import
+- Three-step wizard: pick a file, map columns, preview and import.
+- Delimiter auto-detection (comma, semicolon, tab, pipe) and encoding choices: auto (UTF-8 with Windows-1251 fallback), UTF-8, Windows-1251, and UTF-16 LE.
+- Date format auto-detection plus explicit formats, including day-first and month-first styles.
+- Amounts as one signed column (negative = expense, positive = income) or separate debit/credit columns.
+- Column mapping for date, amount, debit, credit, payee, and note.
+- Applies your categorization rules, sends unmatched rows to the fallback category, and previews types, categories, and amounts.
+- Skips duplicates that already exist for the same date, account, type, and amount.
+- Every import is recorded as a batch; undo removes the batch's transactions, from the confirmation toast or the import history.
 
-- Supported files: `.csv`, `.txt`, `.tsv`.
-- Delimiters `,`, `;`, tab, and `|` are auto-detected.
-- Encodings: auto (UTF‑8, falling back to Windows‑1251), UTF‑8, Windows‑1251, UTF‑16 LE.
-- Amounts may use spaces/commas/dots, parentheses or a leading minus for negatives, and a trailing minus (e.g. `1 234,56-`).
-- Negative amounts become expenses, positive amounts become income.
-- Duplicate detection skips rows matching an existing transaction on date + account + type + amount.
-- Rules are applied automatically to payee/note; unmatched rows go to *Uncategorized* / *Other income* and can be re-categorized later. Each import can be undone from the confirmation toast or the import history.
+### Settings
+- Theme: light, dark, or system; language: English or Russian.
+- Base currency shown read-only, and first day of week (Monday or Sunday).
+- Security: enable, change, or disable a passcode; reveal and copy the recovery key; auto-lock timeout (5, 15, 30, 60 minutes, or never); backup reminder interval (never, 7, 14, or 30 days).
+- Exchange rates for currencies used by non-base accounts: edit manually or fetch the latest rates from the Frankfurter API.
+- Export an encrypted `.nest` backup, restore a backup with its passphrase and optional new passcode, export all transactions as CSV, and erase all data after typing `ERASE`.
+
+### Security and data storage
+- The whole vault is stored as one encrypted blob in IndexedDB; every change is re-encrypted and saved.
+- Encryption: AES-256-GCM with a random data encryption key (DEK). With a passcode, the DEK is wrapped by a key derived with PBKDF2-SHA256 (310,000 iterations); the passcode itself is never stored. Without a passcode, the DEK is kept locally as the device key.
+- Recovery key is the raw DEK (base64url) and can unlock the vault from the lock screen.
+- Encrypted backup files use a separate passphrase; restoring re-encrypts the vault under a fresh DEK with an optional new passcode.
+- No accounts, servers, or analytics. The only network request is the optional exchange-rate lookup when you click refresh.
+
+### App experience
+- Installable PWA with app icons, standalone display, and a Workbox service worker that precaches the built assets for offline use.
+- Responsive layout: mobile bottom navigation with a floating add button, and a desktop sidebar from 1000px wide.
+- English and Russian interface, including localized seeded category names.
 
 ## Tech stack
 
-- React 19 + TypeScript + Vite 6
-- `vite-plugin-pwa` (Workbox) for the manifest and service worker
-- React Router (HashRouter), i18next / react-i18next
-- Recharts for charts, lucide-react for icons
-- Hand-written IndexedDB + WebCrypto helpers (no Dexie, no zod)
-- Custom CSS with design tokens (no Tailwind)
+- **React 19** + **TypeScript**
+- **Vite 6** with `@vitejs/plugin-react`
+- **vite-plugin-pwa** (Workbox service worker + web app manifest)
+- **React Router 7** (`HashRouter`)
+- **i18next** + **react-i18next**
+- **Recharts** for charts and **lucide-react** for icons
+- Hand-written **IndexedDB** wrapper and **Web Crypto API** helpers
+- Hand-written CSV parser/serializer
+- Plain CSS with custom properties and design tokens (no CSS framework)
 
-## Project structure
+## Run locally
 
-```
-src/
-  components/   shared UI, shell, pickers, icons
-  db/           seed category tree and vault factory
-  domain/       types, money, dates, selectors/calculations (budgets, payoff, reports)
-  i18n/         English and Russian dictionaries
-  lib/          crypto, IndexedDB, CSV
-  pages/        Onboarding, Lock, Dashboard, Transactions, Form, Budgets, Accounts,
-                AccountDetail, Goals, Debts, Reports, Categories, Import, Settings
-  state/        VaultContext (auth/persistence), ToastContext
-  styles/       tokens + app CSS
+Requires Node.js 18+ (developed on Node 22) and npm.
+
+```bash
+npm install
+npm run dev
 ```
 
-## Scope
+Open <http://localhost:5173>. The dev server binds to `0.0.0.0` on port 5173, so it's also reachable from a phone on the same network.
 
-- Targeted at Android and Windows 11 browsers (no iOS-specific work).
-- Deferred for later versions: recurring bills/subscriptions, receipt photos, and self-hosted sync.
+Other scripts:
+
+```bash
+npm run build      # type-check and build production files into dist/
+npm run preview    # serve the production build (port 4173, also bound to 0.0.0.0)
+npm run typecheck  # run TypeScript checks only
+```
+
+The production output in `dist/` is a static site and can be hosted on any static host. Installing the PWA and using the service worker require a secure context (`localhost` or HTTPS).
