@@ -12,11 +12,10 @@ import { todayISO } from '../domain/dates';
 import { downloadFile, txnsToCsv } from '../lib/csv';
 import type { Lang, ThemePref } from '../domain/types';
 import { InlineAlert, PageHeader, Segmented, Sheet } from '../components/ui';
+import { APP_VERSION } from '../version';
 
 type PassSheet = null | 'enable' | 'change' | 'disable';
 type DataSheet = null | 'backup' | 'restore' | 'erase';
-
-const APP_VERSION = '0.1.0';
 
 const THEME_ORDER: ThemePref[] = ['light', 'dark', 'system', 'sand', 'tide', 'bloom'];
 
@@ -608,12 +607,15 @@ export function Settings() {
             <span className="row gap-8">
               <img src="/icons/icon.svg" alt="" width={30} height={30} style={{ borderRadius: 9 }} />
               <span className="strong">{t('common.appName')}</span>
-              <span className="badge badge-accent">{t('settings.version')} {APP_VERSION}</span>
             </span>
             <span className="hint">{t('settings.localOnly')}</span>
           </div>
         </section>
       </div>
+
+      <footer className="settings-footer">
+        {t('common.appName')} · {t('settings.version')} {APP_VERSION}
+      </footer>
 
       {/* Passcode sheet */}
       <Sheet
